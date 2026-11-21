@@ -14,6 +14,15 @@ import torch
 from SOM import SOM, build_som_grid
 from SOM_config import CONFIG
 import SOM_train as training
+import SOM_plots as plots
+
+
+class ClassPaletteTests(unittest.TestCase):
+    def test_yellow_is_darkened_without_changing_size_ranking(self):
+        palette, ranks = plots.supercluster_palette(np.array([2, 5, 1, 4, 3]))
+        np.testing.assert_array_equal(ranks, [3, 0, 4, 1, 2])
+        np.testing.assert_allclose(palette[4], np.array([166, 143, 0]) / 255)
+        np.testing.assert_allclose(palette[0], np.array([255, 140, 0]) / 255)
 
 
 class PCAInitializationTests(unittest.TestCase):

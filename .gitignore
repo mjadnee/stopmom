@@ -5,6 +5,7 @@ demo_data/demo_stm.npz
 # Local acquisition/loading script
 SOM_train_local.py
 SOM_config_local.py
+analysis/
 
 # Python environments and caches
 __pycache__/

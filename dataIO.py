@@ -5,54 +5,34 @@ import numpy as np
 
 
 def load_3ds(data_path):
-    try:            
-        with open(data_path, 'rb') as f:
-                # Read metadata
-                metadata = parse_metadata(f)
-
-                # Define values based on metadata
-                xdim, ydim = metadata['grid_dim']                     
-                pixels = xdim * ydim                                
-                num_params = int(metadata['num_parameters'])          # N_para
-                spec_points = int(metadata['points'])                 # Ne
-                num_channels = len(metadata['channels'])              # N_channel
-
-                # Define # of binary blocks per pixel
-                binary_blocks = num_params + spec_points * num_channels
-
-                # Read binary floats (big-endian) to 1D array
-                all_floats = np.fromfile(f,
-                                         dtype = '>f4',
-                                         count = pixels * binary_blocks)
-                
-                # Re-shape to 2D array (1 datablock per pixel)
-                all_floats = all_floats.reshape((pixels, binary_blocks), order='C')
-
-                # Split array between parameters and data
-                par_flat = all_floats[:, :num_params]    #(pixels, N_para)
-                data_flat = all_floats[:, num_params:]   #(pixels, Ne * N_channel)
-
-                # Reshape parameter data into N_y x N_x x Ne
-                parameters = par_flat.reshape((xdim, ydim, num_params), order='C')
-
-                # Reshape spectral data into N_y x N_x x Ne x N_channel
-                data_4D = (
-                     data_flat
-                        .reshape((pixels, spec_points, num_channels), order = 'F')
-                        .reshape((xdim, ydim, spec_points, num_channels), order = 'C')
-                )
-
-    except FileNotFoundError:
-        print('File does not exist.')
-        return None, '', {}
-
-    return data_4D, metadata, parameters
+    with open(data_path, "rb") as stream:
+        metadata = parse_metadata(stream)
+        nx, ny = metadata["grid_dim"]
+        points = metadata["points"]
+        nparams = metadata["num_parameters"]
+        n_channels = len(metadata["channels"])
+        if min(nx, ny, points) < 1 or nparams < 0 or n_channels < 1:
+            raise ValueError(f"{data_path}: invalid grid dimensions or channel counts.")
+        record_size = nparams + points * n_channels
+        expected = nx * ny * record_size
+        values = np.fromfile(stream, dtype=">f4", count=expected)
+        if values.size != expected:
+            raise ValueError(
+                f"{data_path}: truncated data; expected {expected} floats, got {values.size}."
+            )
+    records = values.reshape(ny, nx, record_size)
+    parameters = records[:, :, :nparams]
+    data = records[:, :, nparams:].reshape(ny, nx, n_channels, points).transpose(0, 1, 3, 2)
+    return data, metadata, parameters
 
 def parse_metadata(f):
     metadata = {}
 
     while True:
-        line = f.readline().decode().strip()
+        line = f.readline()
+        if line == b"":
+            raise ValueError("missing :HEADER_END: marker")
+        line = line.decode().strip()
         if line == ':HEADER_END:':
             break
 
@@ -112,8 +92,6 @@ def load_data(data_path=None, data_dir=None, DATA_NAME=None):
         target_path = os.path.join(data_dir, target_path)
 
     data, metadata, parameters = load_3ds(target_path)
-    if data is None:
-        raise FileNotFoundError(f"Failed to load .3ds file at '{target_path}'.")
 
     map_index = find_channel_index(metadata['channels'], "LI Demod 1 X")
     topo_index = find_channel_index(metadata['channels'], "Z ")  

@@ -12,6 +12,8 @@ from sklearn.cluster import AgglomerativeClustering
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import connected_components
 from SOM_config import CONFIG
+from class_colors import CLASS_YELLOW
+from vectorize import save_vectorized_figure
 
 ERROR_CMAP = "magma"
 ERROR_LIMITS = (0, 100)
@@ -285,11 +287,10 @@ def get_supercluster_labels(data, som, n_superclusters):
     return supercluster_labels, real_space_labels
 
 def supercluster_palette(counts):
-    """Return a vivid palette (high saturation and brightness) and cluster-to-size-rank mapping."""
+    """Return the class palette and cluster-to-size-rank mapping."""
     n_superclusters = len(counts)
-    # Only vivid colors so classes stand out against greyscale heatmaps; no dark, muted, or olive tones.
     base_colors = (
-        "#FF8C00", "#00BFFF", "#FF1493", "#00E676", "#FFEA00", "#FF1744", "#2979FF",
+        "#FF8C00", "#00BFFF", "#FF1493", "#00E676", CLASS_YELLOW, "#FF1744", "#2979FF",
         "#D500F9", "#00E5FF", "#76FF03", "#FF6E40", "#FF00FF", "#1DE9B6", "#FFC400",
     )
     palette = [mcolors.to_rgb(color) for color in base_colors]
@@ -435,7 +436,9 @@ def plot_som_results(topo, data, bias, x, y, som, plot_context):
 
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        pdf_path = save_vectorized_figure(fig, save_path)
         print(f"Saved diagnostics plot to {save_path}")
+        print(f"Saved vector plot to {pdf_path}")
     if plot_context.get("show_plots", True):
         plt.show()
     else:
@@ -524,7 +527,9 @@ def plot_som_superclusters(topo, data, bias, x, y, som, n_superclusters, plot_co
     ) if plot_context["save_images"] else None
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        pdf_path = save_vectorized_figure(fig, save_path)
         print(f"Saved supercluster plot to {save_path}")
+        print(f"Saved vector plot to {pdf_path}")
         map_path = os.path.join(
             plot_context["figure_dir"],
             f"{plot_context['save_name']}_{n_superclusters}_segmentation_map.npz",
@@ -644,7 +649,9 @@ def plot_individual_superclusters(
 
         if save_path:
             fig.savefig(save_path, dpi=300, bbox_inches="tight")
+            pdf_path = save_vectorized_figure(fig, save_path)
             print(f"Saved individual supercluster plot to {save_path}")
+            print(f"Saved vector plot to {pdf_path}")
         if plot_context.get("show_plots", True):
             plt.show()
         else:
@@ -753,6 +760,8 @@ def plot_som_error_maps(topo, data, bias, x, y, som, plot_context):
     save_path = os.path.join(plot_context["figure_dir"], f"{plot_context['save_name']}_node_error_maps.png") if plot_context["save_images"] else None
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
+        pdf_path = save_vectorized_figure(fig, save_path)
+        print(f"Saved vector plot to {pdf_path}")
     if plot_context.get("show_plots", True):
         plt.show()
     else:

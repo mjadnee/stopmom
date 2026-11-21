@@ -30,14 +30,20 @@ The required data cube and axes are:
 | `x` | `(x_pixels,)` | X coordinate of each column. |
 | `y` | `(y_pixels,)` | Y coordinate of each row. |
 
+Nanonis `.3ds` loading uses the same binary layout as the STM transformer:
+raw channels have shape `(y_pixels, x_pixels, energy_points, channels)`, and
+parameters have shape `(y_pixels, x_pixels, parameters)`. Rectangular and cropped
+grids retain their original row and column order. Missing files, truncated
+payloads, and malformed headers raise errors instead of returning empty data.
+The classifier's per-spectrum normalization is unchanged.
 
 You can change parameters and interact with what plots are generated
 (options for static or interactive plots) and if plots are saved as pngs
 via the SOM_config file. 
 
 - `show_plots`: show static plot windows when `True`; suppress them when `False`.
-- `save_imgs`: save static plots as PNGs and a standalone supercluster RGB map
-  as `.npz`, even when `show_plots` is `False`.
+- `save_imgs`: save static plots as PNGs and PDFs, plus a standalone supercluster
+  RGB map as `.npz`, even when `show_plots` is `False`.
 - `interactive_plots`: open interactive plots independently of `show_plots`.
 - `linkage`: supercluster merge method (`ward`, `average`, or `weighted_ward`), shared by static
   plots, interactive plots, and exports.
@@ -56,6 +62,12 @@ when `weighted_ward` is selected; plotting and exports supply these automaticall
 Set `show_plots = False` and `interactive_plots = True` to open only interactive
 plots. With `show_plots = True` and `save_imgs = True`, static plots are both
 saved and displayed.
+
+Each saved PNG figure also has a PDF copy in the same `figures/` folder. PDF
+preserves Matplotlib text, lines, and shapes as vector content and can be opened
+in Adobe Acrobat; image-based plot layers (such as scan maps) remain embedded
+raster images. Re-run `SOM_train.py` to produce PDFs for existing runs; a PDF
+made from a PNG alone cannot restore vector detail.
 
 In either interactive view, click a pixel in the dI/dV or topography image
 to display its spectrum and place a white, black-outlined marker on its
@@ -83,11 +95,15 @@ without reopening the plot. The initial selection comes from
 variance-explained curve and clears the previous spectrum selection. This
 changes only the current interactive view, not the configuration or exports.
 
-Static and interactive supercluster plots share a vivid palette (no black, grey,
-or muted tones, so classes stay visible over greyscale heatmaps), assigned from
-largest to smallest cluster by pixel count. Selection overlays and sampled
+Static and interactive supercluster plots share a palette assigned from largest
+to smallest cluster by pixel count. Yellow is darker (`#A68F00`) for readability.
+Selection overlays and sampled
 spectra use the same cluster colors. Beyond the 14 base colors, additional
 full-brightness hues are generated automatically.
+New cluster and segmentation exports use the updated palette. FFT analysis also
+displays the old pale yellow (`#FFEA00`) from existing cluster exports in the
+new color; it does not modify those files. Previously saved figures and
+segmentation maps must be regenerated to show the new color.
 
 With `save_imgs = True` and `n_superclusters` set, the map-only export is saved
 as `<save_name>_<linkage>_<n_superclusters>_segmentation_map.npz` under
