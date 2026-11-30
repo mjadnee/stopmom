@@ -1,17 +1,18 @@
-"""Save a Matplotlib figure as a PDF beside its PNG export."""
-
-from os import PathLike
 from pathlib import Path
 
+import matplotlib as mpl
 from matplotlib.figure import Figure
 
 
-def save_vectorized_figure(figure: Figure, png_path: str | PathLike[str]) -> Path:
-    """Write a PDF copy of a plotted figure beside its PNG output."""
-    png_path = Path(png_path)
-    if png_path.suffix.lower() != ".png":
-        raise ValueError("png_path must have a .png extension")
+def save_vectorized_figure(
+    figure: Figure, raster_path: str | Path
+) -> Path:
+    """Save an SVG copy beside a figure's raster output path."""
+    raster_path = Path(raster_path)
+    svg_path = raster_path.with_suffix(".svg")
 
-    pdf_path = png_path.with_suffix(".pdf")
-    figure.savefig(pdf_path, format="pdf", bbox_inches="tight")
-    return pdf_path
+    with mpl.rc_context({"svg.fonttype": "none"}):
+        figure.savefig(svg_path, bbox_inches="tight")
+
+    print(f"Saved vector figure to {svg_path}")
+    return svg_path

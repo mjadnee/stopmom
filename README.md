@@ -42,8 +42,8 @@ You can change parameters and interact with what plots are generated
 via the SOM_config file. 
 
 - `show_plots`: show static plot windows when `True`; suppress them when `False`.
-- `save_imgs`: save static plots as PNGs and PDFs, plus a standalone supercluster
-  RGB map as `.npz`, even when `show_plots` is `False`.
+- `save_imgs`: save static plots as PNGs and a standalone supercluster RGB map
+  as `.npz`, even when `show_plots` is `False`.
 - `interactive_plots`: open interactive plots independently of `show_plots`.
 - `linkage`: supercluster merge method (`ward`, `average`, or `weighted_ward`), shared by static
   plots, interactive plots, and exports.
@@ -62,12 +62,6 @@ when `weighted_ward` is selected; plotting and exports supply these automaticall
 Set `show_plots = False` and `interactive_plots = True` to open only interactive
 plots. With `show_plots = True` and `save_imgs = True`, static plots are both
 saved and displayed.
-
-Each saved PNG figure also has a PDF copy in the same `figures/` folder. PDF
-preserves Matplotlib text, lines, and shapes as vector content and can be opened
-in Adobe Acrobat; image-based plot layers (such as scan maps) remain embedded
-raster images. Re-run `SOM_train.py` to produce PDFs for existing runs; a PDF
-made from a PNG alone cannot restore vector detail.
 
 In either interactive view, click a pixel in the dI/dV or topography image
 to display its spectrum and place a white, black-outlined marker on its

@@ -436,9 +436,8 @@ def plot_som_results(topo, data, bias, x, y, som, plot_context):
 
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
-        pdf_path = save_vectorized_figure(fig, save_path)
         print(f"Saved diagnostics plot to {save_path}")
-        print(f"Saved vector plot to {pdf_path}")
+        save_vectorized_figure(fig, save_path)
     if plot_context.get("show_plots", True):
         plt.show()
     else:
@@ -527,9 +526,8 @@ def plot_som_superclusters(topo, data, bias, x, y, som, n_superclusters, plot_co
     ) if plot_context["save_images"] else None
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
-        pdf_path = save_vectorized_figure(fig, save_path)
         print(f"Saved supercluster plot to {save_path}")
-        print(f"Saved vector plot to {pdf_path}")
+        save_vectorized_figure(fig, save_path)
         map_path = os.path.join(
             plot_context["figure_dir"],
             f"{plot_context['save_name']}_{n_superclusters}_segmentation_map.npz",
@@ -649,9 +647,8 @@ def plot_individual_superclusters(
 
         if save_path:
             fig.savefig(save_path, dpi=300, bbox_inches="tight")
-            pdf_path = save_vectorized_figure(fig, save_path)
             print(f"Saved individual supercluster plot to {save_path}")
-            print(f"Saved vector plot to {pdf_path}")
+            save_vectorized_figure(fig, save_path)
         if plot_context.get("show_plots", True):
             plt.show()
         else:
@@ -760,8 +757,7 @@ def plot_som_error_maps(topo, data, bias, x, y, som, plot_context):
     save_path = os.path.join(plot_context["figure_dir"], f"{plot_context['save_name']}_node_error_maps.png") if plot_context["save_images"] else None
     if save_path:
         fig.savefig(save_path, dpi=300, bbox_inches="tight")
-        pdf_path = save_vectorized_figure(fig, save_path)
-        print(f"Saved vector plot to {pdf_path}")
+        save_vectorized_figure(fig, save_path)
     if plot_context.get("show_plots", True):
         plt.show()
     else:

@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass
         y: Y coordinates with shape (y_pixels,).
 
     "data_name" labels the output folder and saved model. 
-    Plots and a map-only .npz are saved when "save_imgs" is true;
+    PNG and SVG plots plus a map-only .npz are saved when "save_imgs" is true;
     Static plot windows open when "show_plots" is true;
     Interactive views open when "interactive_plots" is true;
     "N_superclusters" optionally adds a supercluster plot. 
@@ -21,14 +21,14 @@ from dataclasses import asdict, dataclass
 @dataclass(frozen=True)
 class SOMConfig:
     data_path: str = r"C:\Users\maren\Documents\Yale\daNeto\STM_data"
-    data_name: str = "UTe3_003_cropped"
+    data_name: str = "TaS2_06pct_sample3_006"
     file_type: str= ".3ds"
     mode: int = 1 # set 1 for interactive, 0 to save/export
 
     # None skips any supercluster plots.
     # Select an integer value to set the number of superclusters. 
     # This number is adjustable in interactive plots. 
-    n_superclusters: int | None = 4
+    n_superclusters: int | None = 6
     linkage: str = "weighted_ward"       # ward, average, or weighted_ward
 
     # SOM mapping parameters
@@ -46,12 +46,12 @@ class SOMConfig:
 
     # Run parameters
     if mode == 1:
-        save_imgs: bool = False     # Export PNG/PDF plots and a supercluster RGB map .npz
+        save_imgs: bool = False     # Export PNG/SVG plots and a supercluster RGB map .npz
         show_plots: bool = False       # Show static plot windows independently of saving
         interactive_plots: bool = True  # Trigger interactive plots
         save_clusters: bool = False    # Export original data, per-pixel supercluster IDs, and ID colors as .npz
     else:
-        save_imgs: bool = True     # Export PNG/PDF plots and a supercluster RGB map .npz
+        save_imgs: bool = True     # Export PNG/SVG plots and a supercluster RGB map .npz
         show_plots: bool = False       # Show static plot windows independently of saving
         interactive_plots: bool = False  # Trigger interactive plots
         save_clusters: bool = True    # Export original data, per-pixel supercluster IDs, and ID colors as .npz
